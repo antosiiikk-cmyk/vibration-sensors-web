@@ -1,0 +1,43 @@
+@model VibrationSensor
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="page-heading details-heading">
+    <div>
+        <span class="eyebrow">Карточка акселерометра</span>
+        <h1>@Model.Name</h1>
+        <p>ID записи в базе данных: @Model.Id</p>
+    </div>
+    @if (User.IsInRole("Admin"))
+    {
+        <a class="btn secondary" asp-action="Edit" asp-route-id="@Model.Id">Изменить</a>
+    }
+</div>
+
+<div class="detail-grid">
+    <div class="detail-card">
+        <span>Диапазон измерений</span>
+        <strong>@Model.MeasurementRange.ToString("0.##") ±g</strong>
+        <small>допустимо 2–200 ±g</small>
+    </div>
+    <div class="detail-card">
+        <span>Чувствительность</span>
+        <strong>@Model.Sensitivity мВ/g</strong>
+        <small>допустимо 100–1000 мВ/g</small>
+    </div>
+    <div class="detail-card">
+        <span>Резонансная частота</span>
+        <strong>@Model.ResonantFrequency.ToString("N0") Гц</strong>
+        <small>допустимо 5000–30000 Гц</small>
+    </div>
+    <div class="detail-card">
+        <span>Напряжение питания</span>
+        <strong>@Model.SupplyVoltage.ToString("0.0") В</strong>
+        <small>допустимо 3.0–5.0 В</small>
+    </div>
+</div>
+
+<div class="form-actions">
+    <a class="btn ghost" asp-action="Index">← Вернуться в каталог</a>
+</div>

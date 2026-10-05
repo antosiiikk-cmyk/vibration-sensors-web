@@ -1,0 +1,26 @@
+@model VibrationSensor
+@{
+    ViewData["Title"] = "Удалить датчик";
+}
+
+<div class="danger-card">
+    <div class="danger-symbol">!</div>
+    <div>
+        <span class="eyebrow danger-text">Подтверждение удаления</span>
+        <h1>Удалить @Model.Name?</h1>
+        <p>Запись будет удалена из базы данных PostgreSQL. Это действие нельзя отменить.</p>
+    </div>
+</div>
+
+<div class="detail-grid compact">
+    <div class="detail-card"><span>Диапазон</span><strong>@Model.MeasurementRange ±g</strong></div>
+    <div class="detail-card"><span>Чувствительность</span><strong>@Model.Sensitivity мВ/g</strong></div>
+    <div class="detail-card"><span>Частота</span><strong>@Model.ResonantFrequency Гц</strong></div>
+    <div class="detail-card"><span>Питание</span><strong>@Model.SupplyVoltage В</strong></div>
+</div>
+
+<form asp-action="Delete" method="post" class="form-actions">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn danger-button">Удалить</button>
+    <a class="btn ghost" asp-action="Index">Отмена</a>
+</form>

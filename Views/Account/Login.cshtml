@@ -1,0 +1,43 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Вход";
+}
+
+<div class="login-page">
+    <div class="login-card">
+        <div class="login-icon">⌁</div>
+        <h1>VibroLab</h1>
+        <p class="muted">Каталог датчиков вибрации · вариант 23</p>
+
+        <form asp-action="Login" method="post" class="form-grid">
+            <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+
+            <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+            <div class="field">
+                <label asp-for="UserName"></label>
+                <input asp-for="UserName" autocomplete="username" />
+                <span asp-validation-for="UserName"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="Password"></label>
+                <input asp-for="Password" autocomplete="current-password" />
+                <span asp-validation-for="Password"></span>
+            </div>
+
+            <label class="checkbox-row">
+                <input asp-for="RememberMe" />
+                <span>Запомнить меня</span>
+            </label>
+
+            <button class="btn primary full" type="submit">Войти</button>
+        </form>
+
+        <div class="demo-box">
+            <strong>Демо-доступ</strong>
+            <div><b>admin</b> / Admin123! — полный доступ</div>
+            <div><b>user</b> / User123! — только просмотр</div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,119 @@
+@model IReadOnlyList<VibrationSensor>
+@{
+    ViewData["Title"] = "Каталог датчиков";
+    var currentSort = (string?)ViewBag.CurrentSort ?? "name_asc";
+    var search = (string?)ViewBag.Search ?? "";
+}
+
+<section class="hero">
+    <div>
+        <span class="eyebrow">Лабораторный проект</span>
+        <h1>Датчики вибрации</h1>
+        <p>
+            Каталог акселерометров с характеристиками варианта 23.
+            Все значения контролируются по заданным диапазонам.
+        </p>
+    </div>
+    <div class="hero-stats">
+        <div><strong>@Model.Count</strong><span>записей</span></div>
+        <div><strong>4</strong><span>параметра</span></div>
+        <div><strong>PostgreSQL</strong><span>база данных</span></div>
+    </div>
+</section>
+
+<div class="toolbar">
+    <form method="get" asp-action="Index" class="search-form">
+        <input type="hidden" name="sortOrder" value="@currentSort" />
+        <input type="search" name="search" value="@search" placeholder="Поиск по модели, например VS-120" />
+        <button class="btn secondary" type="submit">Найти</button>
+        @if (!string.IsNullOrWhiteSpace(search))
+        {
+            <a class="btn ghost" asp-action="Index" asp-route-sortOrder="@currentSort">Сбросить</a>
+        }
+    </form>
+
+    <div class="toolbar-actions">
+        <a class="btn secondary" asp-action="Charts">Открыть графики</a>
+        @if (User.IsInRole("Admin"))
+        {
+            <a class="btn primary" asp-action="Create">+ Добавить датчик</a>
+        }
+    </div>
+</div>
+
+<div class="table-card">
+    <div class="table-scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th>
+                        <a asp-action="Index" asp-route-sortOrder="@ViewBag.NameSort" asp-route-search="@search">
+                            Модель
+                            <span class="sort-icon">@(currentSort == "name_asc" ? "▲" : currentSort == "name_desc" ? "▼" : "")</span>
+                        </a>
+                    </th>
+                    <th class="numeric">
+                        <a asp-action="Index" asp-route-sortOrder="@ViewBag.RangeSort" asp-route-search="@search">
+                            Диапазон, ±g
+                            <span class="sort-icon">@(currentSort == "range_asc" ? "▲" : currentSort == "range_desc" ? "▼" : "")</span>
+                        </a>
+                    </th>
+                    <th class="numeric">
+                        <a asp-action="Index" asp-route-sortOrder="@ViewBag.SensitivitySort" asp-route-search="@search">
+                            Чувствительность, мВ/g
+                            <span class="sort-icon">@(currentSort == "sensitivity_asc" ? "▲" : currentSort == "sensitivity_desc" ? "▼" : "")</span>
+                        </a>
+                    </th>
+                    <th class="numeric">
+                        <a asp-action="Index" asp-route-sortOrder="@ViewBag.FrequencySort" asp-route-search="@search">
+                            Резонансная частота, Гц
+                            <span class="sort-icon">@(currentSort == "frequency_asc" ? "▲" : currentSort == "frequency_desc" ? "▼" : "")</span>
+                        </a>
+                    </th>
+                    <th class="numeric">
+                        <a asp-action="Index" asp-route-sortOrder="@ViewBag.VoltageSort" asp-route-search="@search">
+                            Питание, В
+                            <span class="sort-icon">@(currentSort == "voltage_asc" ? "▲" : currentSort == "voltage_desc" ? "▼" : "")</span>
+                        </a>
+                    </th>
+                    <th class="actions">Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td><strong>@item.Name</strong></td>
+                        <td class="numeric">@item.MeasurementRange.ToString("0.##")</td>
+                        <td class="numeric">@item.Sensitivity</td>
+                        <td class="numeric">@item.ResonantFrequency.ToString("N0")</td>
+                        <td class="numeric">@item.SupplyVoltage.ToString("0.0")</td>
+                        <td class="actions">
+                            <a class="action-link" asp-action="Details" asp-route-id="@item.Id">Подробнее</a>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <a class="action-link" asp-action="Edit" asp-route-id="@item.Id">Изменить</a>
+                                <a class="action-link danger" asp-action="Delete" asp-route-id="@item.Id">Удалить</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="empty-inline">По вашему запросу ничего не найдено.</div>
+    }
+</div>
+
+<div class="ranges-card">
+    <h2>Допустимые диапазоны варианта 23</h2>
+    <div class="range-grid">
+        <div><span>Диапазон измерений</span><strong>2–200 ±g</strong></div>
+        <div><span>Чувствительность</span><strong>100–1000 мВ/g</strong></div>
+        <div><span>Резонансная частота</span><strong>5000–30000 Гц</strong></div>
+        <div><span>Напряжение питания</span><strong>3.0–5.0 В</strong></div>
+    </div>
+</div>

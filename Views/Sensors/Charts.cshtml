@@ -1,0 +1,65 @@
+@model IReadOnlyList<VibrationSensor>
+@{
+    ViewData["Title"] = "Графики";
+}
+
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">Визуализация данных</span>
+        <h1>Графики характеристик</h1>
+        <p>Данные загружаются непосредственно из PostgreSQL. Всего записей: @Model.Count.</p>
+    </div>
+    <a class="btn ghost" asp-action="Index">← Каталог</a>
+</div>
+
+<script id="sensor-data" type="application/json">@Html.Raw(ViewBag.ChartData)</script>
+
+<div class="charts-grid">
+    <section class="chart-card">
+        <div class="chart-title">
+            <div>
+                <span>Параметр 1</span>
+                <h2>Диапазон измерений</h2>
+            </div>
+            <strong>±g</strong>
+        </div>
+        <div class="canvas-wrap"><canvas data-field="MeasurementRange" data-label="±g"></canvas></div>
+    </section>
+
+    <section class="chart-card">
+        <div class="chart-title">
+            <div>
+                <span>Параметр 2</span>
+                <h2>Чувствительность</h2>
+            </div>
+            <strong>мВ/g</strong>
+        </div>
+        <div class="canvas-wrap"><canvas data-field="Sensitivity" data-label="мВ/g"></canvas></div>
+    </section>
+
+    <section class="chart-card">
+        <div class="chart-title">
+            <div>
+                <span>Параметр 3</span>
+                <h2>Резонансная частота</h2>
+            </div>
+            <strong>Гц</strong>
+        </div>
+        <div class="canvas-wrap"><canvas data-field="ResonantFrequency" data-label="Гц"></canvas></div>
+    </section>
+
+    <section class="chart-card">
+        <div class="chart-title">
+            <div>
+                <span>Параметр 4</span>
+                <h2>Напряжение питания</h2>
+            </div>
+            <strong>В</strong>
+        </div>
+        <div class="canvas-wrap"><canvas data-field="SupplyVoltage" data-label="В"></canvas></div>
+    </section>
+</div>
+
+@section Scripts {
+    <script src="~/js/charts.js" asp-append-version="true"></script>
+}

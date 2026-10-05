@@ -1,0 +1,22 @@
+@model VibrationSensor
+@{
+    ViewData["Title"] = "Добавить датчик";
+}
+
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">Администратор</span>
+        <h1>Добавить датчик</h1>
+        <p>Все характеристики проверяются по диапазонам варианта 23.</p>
+    </div>
+</div>
+
+<div class="form-card">
+    <form asp-action="Create" method="post">
+        <partial name="_SensorForm" model="Model" />
+        <div class="form-actions">
+            <button class="btn primary" type="submit">Сохранить</button>
+            <a class="btn ghost" asp-action="Index">Отмена</a>
+        </div>
+    </form>
+</div>

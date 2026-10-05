@@ -1,0 +1,23 @@
+@model VibrationSensor
+@{
+    ViewData["Title"] = "Изменить датчик";
+}
+
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">Администратор</span>
+        <h1>Изменить @Model.Name</h1>
+        <p>После сохранения изменения сразу попадут в PostgreSQL.</p>
+    </div>
+</div>
+
+<div class="form-card">
+    <form asp-action="Edit" method="post">
+        <input asp-for="Id" type="hidden" />
+        <partial name="_SensorForm" model="Model" />
+        <div class="form-actions">
+            <button class="btn primary" type="submit">Сохранить изменения</button>
+            <a class="btn ghost" asp-action="Index">Отмена</a>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,10 @@
+@{
+    ViewData["Title"] = "Доступ запрещен";
+}
+
+<div class="empty-state">
+    <div class="empty-icon">!</div>
+    <h1>Недостаточно прав</h1>
+    <p>Изменять и удалять данные может только пользователь с ролью Admin.</p>
+    <a class="btn primary" asp-controller="Sensors" asp-action="Index">Вернуться в каталог</a>
+</div>

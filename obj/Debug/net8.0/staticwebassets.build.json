@@ -1,0 +1,58 @@
+{
+  "Version": 1,
+  "Hash": "807tVhc1DImrvXfTCIXAlO9NxxQ6hP9s9JfCx526KaE=",
+  "Source": "VibrationSensorsWeb",
+  "BasePath": "_content/VibrationSensorsWeb",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [
+    {
+      "Name": "VibrationSensorsWeb\\wwwroot",
+      "Source": "VibrationSensorsWeb",
+      "ContentRoot": "D:\\Лаба кот\\VibrationSensorsWeb_Variant23\\VibrationSensorsWeb\\wwwroot\\",
+      "BasePath": "_content/VibrationSensorsWeb",
+      "Pattern": "**"
+    }
+  ],
+  "Assets": [
+    {
+      "Identity": "D:\\Лаба кот\\VibrationSensorsWeb_Variant23\\VibrationSensorsWeb\\wwwroot\\css\\site.css",
+      "SourceId": "VibrationSensorsWeb",
+      "SourceType": "Discovered",
+      "ContentRoot": "D:\\Лаба кот\\VibrationSensorsWeb_Variant23\\VibrationSensorsWeb\\wwwroot\\",
+      "BasePath": "_content/VibrationSensorsWeb",
+      "RelativePath": "css/site.css",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "AssetMergeBehavior": "PreferTarget",
+      "AssetMergeSource": "",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot\\css\\site.css"
+    },
+    {
+      "Identity": "D:\\Лаба кот\\VibrationSensorsWeb_Variant23\\VibrationSensorsWeb\\wwwroot\\js\\charts.js",
+      "SourceId": "VibrationSensorsWeb",
+      "SourceType": "Discovered",
+      "ContentRoot": "D:\\Лаба кот\\VibrationSensorsWeb_Variant23\\VibrationSensorsWeb\\wwwroot\\",
+      "BasePath": "_content/VibrationSensorsWeb",
+      "RelativePath": "js/charts.js",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "AssetMergeBehavior": "PreferTarget",
+      "AssetMergeSource": "",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot\\js\\charts.js"
+    }
+  ]
+}
