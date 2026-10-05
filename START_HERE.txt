@@ -1,0 +1,21 @@
+ВАРИАНТ 23 — ДАТЧИК ВИБРАЦИИ (АКСЕЛЕРОМЕТР)
+
+ВЕРСИЯ ДЛЯ POSTGRESQL + pgAdmin 4
+
+1. PostgreSQL должен быть запущен.
+2. В pgAdmin создайте базу vibration_sensors.
+3. Создайте пользователя appuser с паролем AppPass123! и разрешением Can login.
+4. Сделайте appuser владельцем базы vibration_sensors (Properties -> General -> Owner -> appuser).
+5. В VS Code откройте папку проекта.
+6. В терминале:
+   cd VibrationSensorsWeb
+   dotnet restore
+   dotnet build
+   dotnet run
+7. Откройте http://localhost:5180
+
+Вход:
+Admin: admin / Admin123!
+User: user / User123!
+
+При первом запуске таблицы и 30 датчиков создаются автоматически.
