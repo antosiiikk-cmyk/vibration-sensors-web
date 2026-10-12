@@ -61,7 +61,25 @@ public class SensorsController : Controller
 
         return sensor is null ? NotFound() : View(sensor);
     }
+[HttpGet]
+public async Task<IActionResult> ChartData()
+{
+    var sensors = await _context.VibrationSensors
+        .AsNoTracking()
+        .OrderBy(s => s.Id)
+        .Select(s => new
+        {
+            id = s.Id,
+            name = s.Name,
+            measurementRange = s.MeasurementRange,
+            sensitivity = s.Sensitivity,
+            resonantFrequency = s.ResonantFrequency,
+            supplyVoltage = s.SupplyVoltage
+        })
+        .ToListAsync();
 
+    return Json(sensors);
+}
     public async Task<IActionResult> Charts()
     {
         var sensors = await _context.VibrationSensors
