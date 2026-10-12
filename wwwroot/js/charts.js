@@ -1,109 +1,370 @@
-(() => {
-    const source = document.getElementById("sensor-data");
-    if (!source) return;
+let measurementRangeChart;
+let sensitivityChart;
+let frequencyChart;
+let voltageChart;
 
-    const data = JSON.parse(source.textContent || "[]");
-    const canvases = document.querySelectorAll("canvas[data-field]");
 
-    function drawChart(canvas) {
-        const field = canvas.dataset.field;
-        const unit = canvas.dataset.label || "";
-        const ctx = canvas.getContext("2d");
-        const wrap = canvas.parentElement;
+// ---------------------------------------
+// ЗАГРУЗКА ДАННЫХ С СЕРВЕРА
+// ---------------------------------------
 
-        const cssWidth = Math.max(wrap.clientWidth, 760);
-        const cssHeight = 340;
-        const dpr = window.devicePixelRatio || 1;
+async function loadChartData() {
 
-        canvas.width = cssWidth * dpr;
-        canvas.height = cssHeight * dpr;
-        canvas.style.width = cssWidth + "px";
-        canvas.style.height = cssHeight + "px";
-        ctx.scale(dpr, dpr);
+    try {
 
-        const width = cssWidth;
-        const height = cssHeight;
-        const pad = { left: 62, right: 18, top: 22, bottom: 54 };
-        const plotW = width - pad.left - pad.right;
-        const plotH = height - pad.top - pad.bottom;
-
-        const values = data.map(x => Number(x[field]));
-        const maxValue = Math.max(...values, 1);
-        const minValue = 0;
-        const ticks = 5;
-
-        ctx.clearRect(0, 0, width, height);
-        ctx.font = "12px system-ui, -apple-system, Segoe UI, sans-serif";
-        ctx.textBaseline = "middle";
-
-        // Grid + Y labels
-        for (let i = 0; i <= ticks; i++) {
-            const ratio = i / ticks;
-            const y = pad.top + plotH - plotH * ratio;
-            const val = minValue + (maxValue - minValue) * ratio;
-
-            ctx.beginPath();
-            ctx.moveTo(pad.left, y);
-            ctx.lineTo(width - pad.right, y);
-            ctx.strokeStyle = "#e5e7eb";
-            ctx.lineWidth = 1;
-            ctx.stroke();
-
-            ctx.fillStyle = "#667085";
-            ctx.textAlign = "right";
-            const digits = maxValue <= 10 ? 1 : 0;
-            ctx.fillText(val.toFixed(digits), pad.left - 10, y);
-        }
-
-        const slot = plotW / Math.max(data.length, 1);
-        const barW = Math.max(6, Math.min(22, slot * 0.62));
-
-        data.forEach((item, index) => {
-            const value = Number(item[field]);
-            const barH = (value / maxValue) * plotH;
-            const x = pad.left + slot * index + (slot - barW) / 2;
-            const y = pad.top + plotH - barH;
-
-            const gradient = ctx.createLinearGradient(0, y, 0, y + barH);
-            gradient.addColorStop(0, "#2563eb");
-            gradient.addColorStop(1, "#60a5fa");
-
-            ctx.fillStyle = gradient;
-            ctx.beginPath();
-            const r = Math.min(5, barW / 2);
-            if (ctx.roundRect) {
-                ctx.roundRect(x, y, barW, barH, [r, r, 0, 0]);
-                ctx.fill();
-            } else {
-                ctx.fillRect(x, y, barW, barH);
-            }
-
-            // Показываем подписи не у каждого столбца, чтобы график не был перегружен
-            if (index % 3 === 0 || index === data.length - 1) {
-                ctx.save();
-                ctx.translate(x + barW / 2, height - pad.bottom + 11);
-                ctx.rotate(-Math.PI / 4);
-                ctx.fillStyle = "#475467";
-                ctx.textAlign = "right";
-                ctx.fillText(item.Name, 0, 0);
-                ctx.restore();
-            }
+        const response = await fetch("/Sensors/ChartData", {
+            cache: "no-store"
         });
 
-        ctx.fillStyle = "#667085";
-        ctx.textAlign = "left";
-        ctx.fillText(unit, 8, pad.top - 8);
+        if (!response.ok) {
+            throw new Error("Ошибка загрузки данных");
+        }
+
+        const sensors = await response.json();
+
+        updateCharts(sensors);
+
+        showUpdateStatus();
+
+    }
+    catch (error) {
+
+        console.error(
+            "Ошибка обновления графиков:",
+            error
+        );
+    }
+}
+
+
+// ---------------------------------------
+// СОЗДАНИЕ ГРАФИКОВ
+// ---------------------------------------
+
+function createCharts(sensors) {
+
+    const labels = sensors.map(
+        sensor => sensor.name
+    );
+
+
+    // ===============================
+    // 1. ДИАПАЗОН ИЗМЕРЕНИЙ
+    // СТОЛБЧАТАЯ ДИАГРАММА
+    // ===============================
+
+    measurementRangeChart = new Chart(
+        document.getElementById("measurementRangeChart"),
+        {
+            type: "bar",
+
+            data: {
+                labels: labels,
+
+                datasets: [{
+                    label: "Диапазон измерений, ±g",
+
+                    data: sensors.map(
+                        sensor => sensor.measurementRange
+                    )
+                }]
+            },
+
+            options: getChartOptions("±g")
+        }
+    );
+
+
+    // ===============================
+    // 2. ЧУВСТВИТЕЛЬНОСТЬ
+    // СТОЛБЧАТАЯ ДИАГРАММА
+    // ===============================
+
+    sensitivityChart = new Chart(
+        document.getElementById("sensitivityChart"),
+        {
+            type: "bar",
+
+            data: {
+                labels: labels,
+
+                datasets: [{
+                    label: "Чувствительность, мВ/g",
+
+                    data: sensors.map(
+                        sensor => sensor.sensitivity
+                    )
+                }]
+            },
+
+            options: getChartOptions("мВ/g")
+        }
+    );
+
+
+    // ===============================
+    // 3. РЕЗОНАНСНАЯ ЧАСТОТА
+    // ЛИНЕЙНЫЙ ГРАФИК
+    // ===============================
+
+    frequencyChart = new Chart(
+        document.getElementById("frequencyChart"),
+        {
+            type: "line",
+
+            data: {
+                labels: labels,
+
+                datasets: [{
+                    label: "Резонансная частота, Гц",
+
+                    data: sensors.map(
+                        sensor => sensor.resonantFrequency
+                    ),
+
+                    tension: 0.25,
+                    pointRadius: 4,
+                    pointHoverRadius: 7
+                }]
+            },
+
+            options: getChartOptions("Гц")
+        }
+    );
+
+
+    // ===============================
+    // 4. НАПРЯЖЕНИЕ ПИТАНИЯ
+    // ЛИНЕЙНЫЙ ГРАФИК
+    // ===============================
+
+    voltageChart = new Chart(
+        document.getElementById("voltageChart"),
+        {
+            type: "line",
+
+            data: {
+                labels: labels,
+
+                datasets: [{
+                    label: "Напряжение питания, В",
+
+                    data: sensors.map(
+                        sensor => sensor.supplyVoltage
+                    ),
+
+                    tension: 0.25,
+                    pointRadius: 4,
+                    pointHoverRadius: 7
+                }]
+            },
+
+            options: getChartOptions("В")
+        }
+    );
+}
+
+
+// ---------------------------------------
+// ОБЩИЕ НАСТРОЙКИ
+// ---------------------------------------
+
+function getChartOptions(unit) {
+
+    return {
+
+        responsive: true,
+
+        maintainAspectRatio: false,
+
+        interaction: {
+            mode: "nearest",
+            intersect: true
+        },
+
+
+        plugins: {
+
+            legend: {
+                display: true
+            },
+
+
+            // ===============================
+            // ТОЧНОЕ ЗНАЧЕНИЕ ПРИ НАВЕДЕНИИ
+            // ===============================
+
+            tooltip: {
+
+                enabled: true,
+
+                callbacks: {
+
+                    label: function (context) {
+
+                        return (
+                            context.dataset.label +
+                            ": " +
+                            context.raw +
+                            " " +
+                            unit
+                        );
+                    }
+                }
+            }
+        },
+
+
+        scales: {
+
+            y: {
+
+                beginAtZero: true,
+
+                title: {
+                    display: true,
+                    text: unit
+                }
+            },
+
+            x: {
+
+                ticks: {
+
+                    autoSkip: true,
+
+                    maxRotation: 45,
+
+                    minRotation: 45
+                }
+            }
+        }
+    };
+}
+
+
+// ---------------------------------------
+// ОБНОВЛЕНИЕ БЕЗ ПЕРЕЗАГРУЗКИ
+// ---------------------------------------
+
+function updateCharts(sensors) {
+
+    // Если графики ещё не созданы,
+    // создаём их первый раз.
+
+    if (!measurementRangeChart) {
+
+        createCharts(sensors);
+
+        return;
     }
 
-    function redrawAll() {
-        canvases.forEach(drawChart);
+
+    const labels = sensors.map(
+        sensor => sensor.name
+    );
+
+
+    // ----------------------------
+    // Диапазон измерений
+    // ----------------------------
+
+    measurementRangeChart.data.labels = labels;
+
+    measurementRangeChart
+        .data
+        .datasets[0]
+        .data = sensors.map(
+            sensor => sensor.measurementRange
+        );
+
+    measurementRangeChart.update("none");
+
+
+    // ----------------------------
+    // Чувствительность
+    // ----------------------------
+
+    sensitivityChart.data.labels = labels;
+
+    sensitivityChart
+        .data
+        .datasets[0]
+        .data = sensors.map(
+            sensor => sensor.sensitivity
+        );
+
+    sensitivityChart.update("none");
+
+
+    // ----------------------------
+    // Частота
+    // ----------------------------
+
+    frequencyChart.data.labels = labels;
+
+    frequencyChart
+        .data
+        .datasets[0]
+        .data = sensors.map(
+            sensor => sensor.resonantFrequency
+        );
+
+    frequencyChart.update("none");
+
+
+    // ----------------------------
+    // Напряжение
+    // ----------------------------
+
+    voltageChart.data.labels = labels;
+
+    voltageChart
+        .data
+        .datasets[0]
+        .data = sensors.map(
+            sensor => sensor.supplyVoltage
+        );
+
+    voltageChart.update("none");
+}
+
+
+// ---------------------------------------
+// ИНДИКАТОР ОБНОВЛЕНИЯ
+// ---------------------------------------
+
+function showUpdateStatus() {
+
+    const status =
+        document.getElementById("chart-status");
+
+    if (!status) {
+        return;
     }
 
-    redrawAll();
 
-    let resizeTimer;
-    window.addEventListener("resize", () => {
-        clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(redrawAll, 120);
-    });
-})();
+    const now =
+        new Date().toLocaleTimeString();
+
+
+    status.textContent =
+        "● Данные обновлены: " + now;
+}
+
+
+// ---------------------------------------
+// ПЕРВЫЙ ЗАПУСК
+// ---------------------------------------
+
+loadChartData();
+
+
+// ---------------------------------------
+// АВТООБНОВЛЕНИЕ КАЖДЫЕ 3 СЕКУНДЫ
+// ---------------------------------------
+
+setInterval(
+    loadChartData,
+    3000
+);
