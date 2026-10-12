@@ -80,25 +80,10 @@ public async Task<IActionResult> ChartData()
 
     return Json(sensors);
 }
-    public async Task<IActionResult> Charts()
-    {
-        var sensors = await _context.VibrationSensors
-            .AsNoTracking()
-            .OrderBy(s => s.Id)
-            .ToListAsync();
-
-        var payload = sensors.Select(s => new
-        {
-            s.Name,
-            s.MeasurementRange,
-            s.Sensitivity,
-            s.ResonantFrequency,
-            s.SupplyVoltage
-        });
-
-        ViewBag.ChartData = JsonSerializer.Serialize(payload);
-        return View(sensors);
-    }
+public IActionResult Charts()
+{
+    return View();
+}
 
     [Authorize(Roles = "Admin")]
     [HttpGet]
