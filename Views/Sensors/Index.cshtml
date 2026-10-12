@@ -79,7 +79,7 @@
                     <th class="actions">Действия</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody id="sensors-body">
                 @foreach (var item in Model)
                 {
                     <tr>
@@ -119,8 +119,41 @@
 </div>
 @section Scripts {
     <script>
-        setInterval(function () {
-            window.location.reload();
-        }, 3000);
+        async function refreshTable() {
+            try {
+                const response = await fetch(window.location.href, {
+                    cache: "no-store"
+                });
+
+                if (!response.ok) {
+                    return;
+                }
+
+                const html = await response.text();
+
+                const parser = new DOMParser();
+                const documentFromServer =
+                    parser.parseFromString(html, "text/html");
+
+                const newTableBody =
+                    documentFromServer.querySelector("#sensors-body");
+
+                const currentTableBody =
+                    document.querySelector("#sensors-body");
+
+                if (newTableBody && currentTableBody) {
+                    currentTableBody.innerHTML =
+                        newTableBody.innerHTML;
+                }
+            }
+            catch (error) {
+                console.error(
+                    "Ошибка автоматического обновления:",
+                    error
+                );
+            }
+        }
+
+        setInterval(refreshTable, 3000);
     </script>
 }
