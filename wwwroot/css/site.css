@@ -806,4 +806,35 @@ tbody tr:last-child td {
     font-size: 13px;
     font-weight: 600;
 }
+    .chart-switcher {
+    display: flex;
+    gap: 6px;
+}
+
+.chart-type-btn {
+    border: 1px solid #d0d5dd;
+    background: white;
+    color: #344054;
+
+    padding: 7px 12px;
+
+    border-radius: 8px;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: 0.2s ease;
+}
+
+.chart-type-btn:hover {
+    background: #f2f4f7;
+}
+
+.chart-type-btn.active {
+    background: #2563eb;
+    color: white;
+    border-color: #2563eb;
+}
 }
